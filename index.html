@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pokédex</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(135deg, #ff4d4d, #3b4cca);
+      color: white;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    input {
+      padding: 10px;
+      width: 200px;
+      border-radius: 8px;
+      border: none;
+      margin-right: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #ffcc00;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .contenedor {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: white;
+      color: black;
+      margin: 10px;
+      padding: 15px;
+      width: 180px;
+      border-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    img {
+      width: 120px;
+    }
+  </style>
+
+</head>
+<body>
+
+  <h1>Pokédex 🔎</h1>
+
+  <input type="text" id="search" placeholder="Ej: pikachu">
+  <button onclick="buscarPokemon()">Buscar</button>
+
+  <div class="contenedor" id="contenedor"></div>
+
+  <script>
+    async function buscarPokemon() {
+      const nombre = document.getElementById("search").value.toLowerCase();
+
+      if (!nombre) return;
+
+      try {
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${nombre}`);
+        const data = await res.json();
+
+        mostrarPokemon(data);
+
+      } catch {
+        document.getElementById("contenedor").innerHTML =
+          "<p>No encontrado 😢</p>";
+      }
+    }
+
+    function mostrarPokemon(pokemon) {
+      const contenedor = document.getElementById("contenedor");
+
+      contenedor.innerHTML = `
+        <div class="card">
+          <h2>${pokemon.name.toUpperCase()}</h2>
+          <img src="${pokemon.sprites.front_default}">
+          <p><b>Tipo:</b> ${pokemon.types.map(t => t.type.name).join(", ")}</p>
+          <p><b>HP:</b> ${pokemon.stats[0].base_stat}</p>
+          <p><b>Ataque:</b> ${pokemon.stats[1].base_stat}</p>
+        </div>
+      `;
+    }
+
+    // Buscar con Enter
+    document.getElementById("search").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        buscarPokemon();
+      }
+    });
+
+    // Cargar pokémon iniciales
+    async function cargarIniciales() {
+      const contenedor = document.getElementById("contenedor");
+      contenedor.innerHTML = "";
+
+      const res = await fetch("https://pokeapi.co/api/v2/pokemon?limit=12");
+      const data = await res.json();
+
+      for (let p of data.results) {
+        const res2 = await fetch(p.url);
+        const poke = await res2.json();
+
+        contenedor.innerHTML += `
+          <div class="card">
+            <h3>${poke.name}</h3>
+            <img src="${poke.sprites.front_default}">
+          </div>
+        `;
+      }
+    }
+
+    cargarIniciales();
+  </script>
+
+</body>
+</html>
